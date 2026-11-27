@@ -36,6 +36,7 @@ const logIn = [
   },
   function (req, res, next) {
     passport.authenticate("local", function (err, user, info) {
+      console.log(req);
       if (err) {
         console.error(err);
         next(err);
@@ -49,7 +50,10 @@ const logIn = [
           console.log(err);
         } else {
           jwt.sign({ userId: user.id }, process.env.SECRET, (err, token) => {
-            res.json({ token });
+            if (err) {
+              return res.json(err);
+            }
+            return res.json({ token, userId: user.id });
           });
         }
       });
