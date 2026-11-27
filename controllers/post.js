@@ -7,6 +7,11 @@ import * as userModel from "..//models/user.js";
 import { CustomAuthorizationError } from "../errors/CustomAuthorizationError.js";
 import { json } from "express";
 
+import multer from "multer";
+import { streamUpload } from "../config/cloudinary.js";
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+
 const validations = [
   body("title").trim().notEmpty().withMessage("Title can not be empty"),
   body("text").trim().notEmpty().withMessage("Post text can not be empty"),
@@ -15,12 +20,17 @@ const validations = [
 const createPost = [
   passport.authenticate("jwt", { session: false }),
   validations,
+  upload.single("photo"),
   async (req, res) => {
+    console.log("body is", req.body);
+    console.log("file is", req.file);
+    let result = await streamUpload(req);
     let postData = {
       userId: req.user.id,
-      pictureUrl: req.body.pictureUrl,
+      pictureUrl: result.url,
       title: req.body.title,
       text: req.body.text,
+      published: req.body.published ? true : false,
     };
 
     const post = await postModel.createPost(postData);
@@ -66,18 +76,29 @@ const publishPost = [
 
 const updatePost = [
   passport.authenticate("jwt", { session: false }),
+  upload.single("photo"),
   async function (req, res) {
     const postId = req.params.postId;
     const getPost = await postModel.getPost(postId);
+    let cloudinaryData = "";
+    console.log(req.body);
+    console.log("file is", req.file);
     if (getPost.authorId == req.user.id) {
+      //console.log("checking what photo contains", typeof req.body.photo);
+      if (req.file != undefined) {
+        cloudinaryData = await streamUpload(req);
+        console.log(cloudinaryData);
+        console.log("oooaaa");
+      }
+
       const postData = {
         id: req.params.postId,
         title: req.body.title,
         text: req.body.text,
-        pictureUrl: req.body.pictureUrl,
+        pictureUrl: cloudinaryData != "" ? cloudinaryData.url : "",
         published: req.body.published,
       };
-
+      console.log("updated post is", postData);
       const post = await postModel.updatePost(postData);
       res.json({ message: "Post updated Sucessfully" });
     } else {
@@ -109,7 +130,7 @@ async function getAllUserPosts(req, res) {
 
 async function getPostComment(req, res) {
   const comments = await postModel.getPostComment(req.params.postId);
-  res.json( comments );
+  res.json(comments);
 }
 
 export {
