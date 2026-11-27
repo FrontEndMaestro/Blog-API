@@ -82,7 +82,7 @@ async function updatePost(postData) {
 async function deletePost(postId) {
   await prisma.post.delete({
     where: {
-      id: postId,
+      id: Number(postId),
     },
   });
 }
