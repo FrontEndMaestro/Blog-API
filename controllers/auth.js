@@ -10,7 +10,7 @@ const loginValidations = [
     .notEmpty()
     .withMessage("Email can not be empty")
     .isEmail()
-    .withMessage("Emaail must be in the format abx@xyz.com"),
+    .withMessage("Email must be in the format abx@xyz.com"),
   body("password")
     .trim()
     .escape()
