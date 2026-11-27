@@ -8,6 +8,7 @@ async function createPost(postData) {
       pictureUrl: postData.pictureUrl != "" ? postData.pictureUrl : null,
       title: postData.title,
       text: postData.text,
+      published: postData.published,
       likes: 0,
     },
   });
